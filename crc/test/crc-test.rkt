@@ -30,6 +30,27 @@
   (check-equal? (crc-compute crc-32 #"abc") #x352441C2)
   (check-equal? (crc-digest crc-32 check-string) (bytes #xCB #xF4 #x39 #x26)))
 
+(test-case "CRC-32/MPEG-2 standard check value and empty input"
+  (check-equal? (crc-compute crc-32/mpeg-2 check-string) #x0376E6E7)
+  (check-equal? (crc-begin crc-32/mpeg-2) #xFFFFFFFF)
+  (check-equal? (crc-compute crc-32/mpeg-2 #"") #xFFFFFFFF))
+
+(test-case "CRC-32/MPEG-2 with an explicitly zeroed register"
+  ;; A zero initial register changes both the check value and the empty CRC.
+  (define (compute-from-zero data)
+    (crc-result crc-32/mpeg-2 (crc-extend crc-32/mpeg-2 0 data)))
+  (check-equal? (compute-from-zero check-string) #x89A1897F)
+  (check-equal? (compute-from-zero #"") #x00000000))
+
+(test-case "CRC-32/MPEG-2 detects a changed byte and recovers after restoration"
+  (define data (bytes-copy check-string))
+  (define last-index (sub1 (bytes-length data)))
+  (check-equal? (crc-compute crc-32/mpeg-2 data) #x0376E6E7)
+  (bytes-set! data last-index (char->integer #\8))
+  (check-not-equal? (crc-compute crc-32/mpeg-2 data) #x0376E6E7)
+  (bytes-set! data last-index (char->integer #\9))
+  (check-equal? (crc-compute crc-32/mpeg-2 data) #x0376E6E7))
+
 (test-case "reflection helper"
   (check-equal? (crc-reflect #b11101 5) #b10111)
   (check-equal? (crc-reflect #x01 8) #x80)
@@ -83,10 +104,11 @@
 
 (test-case "catalogue lookup"
   (check-equal? (crc-by-name 'crc-32) crc-32)
+  (check-equal? (crc-by-name 'crc-32/mpeg-2) crc-32/mpeg-2)
   (check-equal? (crc-by-name 'nope) #f)
-  (check-equal? (length (all-crcs)) 21)
+  (check-equal? (length (all-crcs)) 22)
   ;; Names are unique.
-  (check-equal? (length (remove-duplicates (map crc-params-name (all-crcs)))) 21))
+  (check-equal? (length (remove-duplicates (map crc-params-name (all-crcs)))) 22))
 
 (test-case "engine rejects nothing but computes integers within width"
   (for ([p (in-list (all-crcs))])

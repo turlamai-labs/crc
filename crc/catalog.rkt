@@ -31,6 +31,7 @@
           (crc-21/can-fd crc-params?)
           (crc-32 crc-params?)
           (crc-32/bzip2 crc-params?)
+          (crc-32/mpeg-2 crc-params?)
           (crc-32c crc-params?)
           (crc-32/autosar crc-params?)))
 
@@ -57,6 +58,7 @@
 
 (define crc-32           (make-crc-params 'crc-32           32 #x04C11DB7 #xFFFFFFFF #t #t #xFFFFFFFF #xCBF43926))
 (define crc-32/bzip2     (make-crc-params 'crc-32/bzip2     32 #x04C11DB7 #xFFFFFFFF #f #f #xFFFFFFFF #xFC891918))
+(define crc-32/mpeg-2    (make-crc-params 'crc-32/mpeg-2    32 #x04C11DB7 #xFFFFFFFF #f #f #x00000000 #x0376E6E7))
 (define crc-32c          (make-crc-params 'crc-32c          32 #x1EDC6F41 #xFFFFFFFF #t #t #xFFFFFFFF #xE3069283))
 (define crc-32/autosar   (make-crc-params 'crc-32/autosar   32 #xF4ACFB13 #xFFFFFFFF #t #t #xFFFFFFFF #x1697D06A))
 
@@ -67,7 +69,7 @@
         crc-16/ccitt-false crc-16/xmodem crc-16/kermit crc-16/modbus
         crc-16/usb crc-16/x-25 crc-16/genibus
         crc-17/can-fd crc-21/can-fd
-        crc-32 crc-32/bzip2 crc-32c crc-32/autosar))
+        crc-32 crc-32/bzip2 crc-32/mpeg-2 crc-32c crc-32/autosar))
 
 (define (all-crcs) +catalog+)
 
