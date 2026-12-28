@@ -5,14 +5,14 @@
 [![CI](https://github.com/turlamai-labs/crc/actions/workflows/ci.yml/badge.svg)](https://github.com/turlamai-labs/crc/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 `crc` is a generic CRC engine (any width from 1 to 64 bits, with or without
-input/output reflection and final XOR) plus a catalogue of **21 ready-made
+input/output reflection and final XOR) plus a catalogue of **22 ready-made
 parameter sets** weighted towards automotive and embedded use:
 
 - classic CAN (`CRC-15/CAN`) and CAN FD frame CRCs (`CRC-17/CAN-FD`,
   `CRC-21/CAN-FD`)
 - AUTOSAR E2E profiles (`CRC-8/AUTOSAR`, `CRC-32/AUTOSAR`) and SAE J1850
-- the usual general-purpose ones: `CRC-32`, `CRC-32C`, `CRC-16/MODBUS`,
-  `CRC-16/X-25`, `CRC-16/CCITT-FALSE`, …
+- the usual general-purpose ones: `CRC-32`, `CRC-32C`, `CRC-32/MPEG-2`,
+  `CRC-16/MODBUS`, `CRC-16/X-25`, `CRC-16/CCITT-FALSE`, …
 
 Names, parameters and check values follow the public
 [RevEng CRC catalogue](https://reveng.sourceforge.io/crc-catalogue/all.htm);
@@ -33,9 +33,11 @@ raco pkg install crc
 ```racket
 (require crc)
 
-(crc-compute crc-32 #"123456789")      ; => #xcbf43926
-(crc-compute crc-15/can #"123456789")  ; => #x59e
-(crc-digest crc-16/modbus #"payload")  ; => big-endian bytes
+(crc-compute crc-32 #"123456789")        ; => #xcbf43926
+(crc-compute crc-32/mpeg-2 #"123456789") ; => #x0376e6e7
+(crc-compute crc-32/mpeg-2 #"")          ; => #xffffffff
+(crc-compute crc-15/can #"123456789")    ; => #x59e
+(crc-digest crc-16/modbus #"payload")    ; => big-endian bytes
 
 ;; incremental computation (raw register; store/resume freely)
 (define reg (crc-extend crc-32 (crc-begin crc-32) #"first chunk"))
@@ -52,6 +54,12 @@ raco pkg install crc
 
 `crc-by-name` looks presets up by symbol, and `all-crcs` lists the whole
 catalogue.
+
+CRC-32/MPEG-2 uses polynomial `0x04C11DB7`, an initial register of
+`0xFFFFFFFF`, no reflection and a final XOR of `0x00000000`. Its empty-input
+CRC is `0xFFFFFFFF`. Changing the initial register to zero gives an empty-input
+CRC of `0x00000000` and changes the check value for `"123456789"` to
+`0x89A1897F`.
 
 ## Performance
 

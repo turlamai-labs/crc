@@ -4,11 +4,11 @@
 
 [![CI](https://github.com/turlamai-labs/crc/actions/workflows/ci.yml/badge.svg)](https://github.com/turlamai-labs/crc/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-`crc` 是一个通用 CRC 引擎（宽度 1 到 64 位任意，支持或不支持输入/输出反射与最终 XOR），并附带一份收录 **21 组现成参数集** 的目录，偏重汽车与嵌入式应用：
+`crc` 是一个通用 CRC 引擎（宽度 1 到 64 位任意，支持或不支持输入/输出反射与最终 XOR），并附带一份收录 **22 组现成参数集** 的目录，偏重汽车与嵌入式应用：
 
 - 经典 CAN（`CRC-15/CAN`）与 CAN FD 帧 CRC（`CRC-17/CAN-FD`、`CRC-21/CAN-FD`）
 - AUTOSAR E2E profile（`CRC-8/AUTOSAR`、`CRC-32/AUTOSAR`）与 SAE J1850
-- 常见通用算法：`CRC-32`、`CRC-32C`、`CRC-16/MODBUS`、`CRC-16/X-25`、`CRC-16/CCITT-FALSE`……
+- 常见通用算法：`CRC-32`、`CRC-32C`、`CRC-32/MPEG-2`、`CRC-16/MODBUS`、`CRC-16/X-25`、`CRC-16/CCITT-FALSE`……
 
 名称、参数与校验值遵循公开的 [RevEng CRC 目录](https://reveng.sourceforge.io/crc-catalogue/all.htm)；每个预设的校验值——即 `"123456789"` 的 CRC——都由测试套件断言，且表驱动引擎会在每个预设上对照无表逐位参考实现进行交叉验证。
 
@@ -25,9 +25,11 @@ raco pkg install crc
 ```racket
 (require crc)
 
-(crc-compute crc-32 #"123456789")      ; => #xcbf43926
-(crc-compute crc-15/can #"123456789")  ; => #x59e
-(crc-digest crc-16/modbus #"payload")  ; => big-endian bytes
+(crc-compute crc-32 #"123456789")        ; => #xcbf43926
+(crc-compute crc-32/mpeg-2 #"123456789") ; => #x0376e6e7
+(crc-compute crc-32/mpeg-2 #"")          ; => #xffffffff
+(crc-compute crc-15/can #"123456789")    ; => #x59e
+(crc-digest crc-16/modbus #"payload")    ; => big-endian bytes
 
 ;; incremental computation (raw register; store/resume freely)
 (define reg (crc-extend crc-32 (crc-begin crc-32) #"first chunk"))
@@ -43,6 +45,8 @@ raco pkg install crc
 ```
 
 `crc-by-name` 按符号查找预设，`all-crcs` 列出整个目录。
+
+CRC-32/MPEG-2 使用多项式 `0x04C11DB7`，寄存器初值为 `0xFFFFFFFF`，输入和输出均不反射，最终 XOR 为 `0x00000000`。空输入的 CRC 为 `0xFFFFFFFF`。若将寄存器初值改为零，空输入的 CRC 为 `0x00000000`，`"123456789"` 的校验值也会随之变为 `0x89A1897F`。
 
 ## 性能
 
