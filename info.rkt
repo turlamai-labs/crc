@@ -1,5 +1,7 @@
 #lang info
 
+(define name "crc")
+
 (define version "0.2")
 ;; Multi-collection package shape: the collection is the `crc/` subdirectory.
 ;; `collection 'multi` is the standard declaration for this layout.
