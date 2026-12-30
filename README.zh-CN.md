@@ -62,7 +62,7 @@ CRC-32/MPEG-2 使用多项式 `0x04C11DB7`，寄存器初值为 `0xFFFFFFFF`，�
 ## API 文档与开发
 
 完整的参数、契约、错误语义、增量寄存器和流式处理请查阅
-[Scribble API 文档](crc/scribblings/crc.scrbl)。独立的
+[Scribble API 文档](crc-doc/scribblings/crc.scrbl)。独立的
 [可执行入门示例](crc/examples/quickstart.rkt)验证 CRC-32、分块计算、
 输入端口和自定义 CRC-16/GENIBUS 参数；示例不访问网络或硬件。
 
