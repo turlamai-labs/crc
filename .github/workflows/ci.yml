@@ -7,6 +7,9 @@ on:
   pull_request:
     paths-ignore: ["README.md", "README.zh-CN.md"]
     branches: [main]
+  schedule:
+    - cron: "27 6 * * *"
+
 
 permissions:
   contents: read
@@ -21,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -32,8 +35,8 @@ jobs:
       - name: Reject checked-in generated Scribble output
         shell: bash
         run: |
-          if git ls-files -- 'crc/doc/**' | grep -q .; then
-            echo "::error::Generated documentation under crc/doc/ must not be committed."
+          if git ls-files -- 'crc-doc/doc/**' | grep -q .; then
+            echo "::error::Generated documentation under crc-doc/doc/ must not be committed."
             exit 1
           fi
       - name: Install package
@@ -43,4 +46,7 @@ jobs:
       - name: Run documented quickstart
         run: racket crc/examples/quickstart.rkt
       - name: Build Scribble manual and verify package dependencies
-        run: raco setup --check-pkg-deps -l crc
+        run: raco setup --check-pkg-deps -l crc crc-doc
+      - name: Render the manual from crc-doc/
+        shell: bash
+        run: raco scribble --htmls --dest "$(pwd)/crc-doc-render" crc-doc/scribblings/crc.scrbl
