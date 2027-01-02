@@ -79,7 +79,7 @@ fixnum kernel; other byte-aligned widths use a per-byte lookup table. Throughput
 
 ## API documentation and development
 
-The [Scribble API reference](crc/scribblings/crc.scrbl) defines all presets,
+The [Scribble API reference](crc-doc/scribblings/crc.scrbl) defines all presets,
 contracts, parameter meanings, error behavior, incremental registers and
 streaming. A checked, standalone [quickstart](crc/examples/quickstart.rkt) covers
 CRC-32, chunked input, streams and a custom CRC-16/GENIBUS configuration.
